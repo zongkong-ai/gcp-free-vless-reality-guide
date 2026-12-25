@@ -1,0 +1,56 @@
+# ==============================================================================
+# FlClash / Mihomo 本地 VLESS-Reality 配置模板（零第三方订阅转换）
+# 使用方法：
+#   1. 复制本文件重命名为 my-gcp-node.yaml（切勿将填好真实信息的文件提交到 Git）
+#   2. 将下方 4 处 <YOUR_...> 占位符替换为你自己节点的真实值
+#   3. 打开 FlClash -> 配置 -> 右下角 "+" -> 从文件导入
+# ==============================================================================
+
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+
+dns:
+  enable: true
+  enhanced-mode: fake-ip
+  nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  fallback:
+    - https://dns.google/dns-query
+    - https://1.1.1.1/dns-query
+
+proxies:
+  - name: "GCP-US"
+    type: vless
+    # 替换为你的 GCP 虚拟机外部 IPv4（下方为 RFC 5737 示例保留地址）
+    server: 203.0.113.10
+    port: 443
+    # 替换为导出的 36 位纯 UUID（vless:// 到 @ 之间，切勿残留前后符号）
+    uuid: 11111111-2222-3333-4444-555555555555
+    network: tcp
+    tls: true
+    udp: true
+    servername: www.microsoft.com
+    client-fingerprint: chrome
+    reality-opts:
+      # 建议直接从 3x-ui 面板「入站编辑 -> 安全 -> 公钥」复制 43 位纯公钥
+      public-key: "DUMMY_PUBLIC_KEY_EXAMPLE_REPLACE_WITH_43_CHARS"
+      # 替换为导出的十六进制 short-id（sid= 到 & 之间）
+      short-id: "a1b2c3d4"
+      # 新版 Xray-core / Reality 握手必加字段
+      support-x25519mlkem768: true
+
+proxy-groups:
+  - name: "PROXY"
+    type: select
+    proxies:
+      - "GCP-US"
+      - "DIRECT"
+
+rules:
+  - GEOIP,LAN,DIRECT
+  - GEOIP,CN,DIRECT
+  - MATCH,PROXY
